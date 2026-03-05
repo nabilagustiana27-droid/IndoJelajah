@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "Destination": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Destination",
+      "type": "object",
+      "description": "Represents a unique tourist destination in Indonesia, including its details, images, popular attractions, and AI-generated summary.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Destination entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The official name of the tourist destination (e.g., 'Bali', 'Raja Ampat')."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly identifier for the destination, derived from its name, for use in clean URLs."
+        },
+        "description": {
+          "type": "string",
+          "description": "A comprehensive textual description of the destination, detailing its features, history, and appeal."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A concise, AI-generated summary of the destination's description, designed for quick readability."
+        },
+        "location": {
+          "type": "string",
+          "description": "The geographical location or region where the destination is situated (e.g., 'Bali Province', 'West Papua')."
+        },
+        "mainImageUrl": {
+          "type": "string",
+          "description": "The URL of the primary image used to represent the destination in listings and hero sections.",
+          "format": "uri"
+        },
+        "galleryImageUrls": {
+          "type": "array",
+          "description": "An array of URLs for additional images showcasing various aspects of the destination, typically used in carousels or galleries.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "popularAttractions": {
+          "type": "array",
+          "description": "A list of prominent attractions or points of interest within the destination.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "category": {
+          "type": "string",
+          "description": "The primary category or type of the destination (e.g., 'Beach', 'Mountain', 'Cultural', 'Adventure')."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "A flag indicating if the destination should be highlighted as a featured or popular choice on the portal."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when this destination record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when this destination record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "description",
+        "location",
+        "mainImageUrl",
+        "category",
+        "createdAt"
+      ]
+    },
+    "Article": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Article",
+      "type": "object",
+      "description": "Represents a blog post or article providing insights into Indonesian tourism, culture, or travel tips, including an AI-generated summary.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Article entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the article or blog post."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly identifier for the article, derived from its title, for use in clean URLs."
+        },
+        "content": {
+          "type": "string",
+          "description": "The full body content of the article, which may contain rich text or HTML."
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "A brief introductory snippet or summary of the article, typically displayed in article listings."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A concise, AI-generated summary of the article's content, designed for quick readability."
+        },
+        "author": {
+          "type": "string",
+          "description": "The name of the author who penned the article."
+        },
+        "publishedDate": {
+          "type": "string",
+          "description": "The date and time when the article was officially published.",
+          "format": "date-time"
+        },
+        "mainImageUrl": {
+          "type": "string",
+          "description": "The URL of the main image associated with the article, used for thumbnails or header visuals.",
+          "format": "uri"
+        },
+        "tags": {
+          "type": "array",
+          "description": "A list of keywords or tags that categorize the article for easier search and filtering.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "A flag indicating whether the article is publicly accessible on the website."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when this article record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when this article record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "slug",
+        "content",
+        "author",
+        "publishedDate",
+        "mainImageUrl",
+        "isPublished",
+        "createdAt"
+      ]
+    },
+    "ContactSubmission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContactSubmission",
+      "type": "object",
+      "description": "Stores messages and inquiries submitted by users through the website's contact form.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ContactSubmission entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the individual who submitted the contact form."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address provided by the user for contact purposes.",
+          "format": "email"
+        },
+        "subject": {
+          "type": "string",
+          "description": "The subject line of the inquiry or message."
+        },
+        "message": {
+          "type": "string",
+          "description": "The detailed message or question submitted by the user."
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the contact form was submitted.",
+          "format": "date-time"
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "A flag indicating whether this contact submission has been reviewed by an administrator."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "subject",
+        "message",
+        "submittedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/destinations/{destinationId}",
+        "definition": {
+          "entityName": "Destination",
+          "schema": {
+            "$ref": "#/backend/entities/Destination"
+          },
+          "description": "Stores all public-facing Indonesian tourist destinations. Documents in this collection are publicly readable, but can only be created, updated, or deleted by authenticated administrators. The 'isFeatured' field serves as a display flag, not an authorization control."
+        }
+      },
+      {
+        "path": "/published_articles/{articleId}",
+        "definition": {
+          "entityName": "Article",
+          "schema": {
+            "$ref": "#/backend/entities/Article"
+          },
+          "description": "Contains articles that have been officially published (`isPublished` is effectively true for all documents here). These documents are publicly readable and listable. Only authenticated administrators can create, update, or delete articles in this collection."
+        }
+      },
+      {
+        "path": "/draft_articles/{articleId}",
+        "definition": {
+          "entityName": "Article",
+          "schema": {
+            "$ref": "#/backend/entities/Article"
+          },
+          "description": "Stores articles that are in draft status (`isPublished` is effectively false for all documents here). Access to this collection (read, list, create, update, delete) is restricted exclusively to authenticated administrators, ensuring privacy of unpublished content."
+        }
+      },
+      {
+        "path": "/contact_submissions/{submissionId}",
+        "definition": {
+          "entityName": "ContactSubmission",
+          "schema": {
+            "$ref": "#/backend/entities/ContactSubmission"
+          },
+          "description": "Holds messages submitted through the contact form. Users (authenticated or unauthenticated) can create documents here. However, only authenticated administrators have read, update, or list access to these submissions to maintain privacy and manage inquiries."
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "user",
+          "schema": {
+            "$ref": "#/backend/entities/user"
+          },
+          "description": "A collection used for Database-Backed Access Control (DBAC) to identify administrators. The document ID is the Firebase Authentication `uid` of an administrator. The mere existence of a document at `/roles_admin/{uid}` grants administrative privileges to that user. This denormalizes role information for direct, efficient security rule checks.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique Firebase Authentication User ID (UID) of an administrator."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure prioritizes **Authorization Independence** and **Structural Segregation** to ensure robust, debuggable security rules and efficient query performance, especially for public-facing data. \n\n**Authorization Independence:**\n- All top-level collections (`destinations`, `published_articles`, `draft_articles`, `contact_submissions`, `roles_admin`) are designed such that document access is determined either by global permissions (e.g., public read) or by properties within the document itself, or by membership in a dedicated roles collection. \n- No `get()` operations are required in security rules to fetch attributes from a parent document to authorize access to a child document. This eliminates complex dependencies, allows for atomic write operations across collections/subcollections, and greatly simplifies rule debugging.\n- For administrative access, a dedicated `/roles_admin/{userId}` collection is used. This allows a direct check (`request.auth.uid in get(/roles_admin/$(request.auth.uid))`) for admin privileges without relying on custom claims or complex queries, adhering to the DBAC principle and providing clear, denormalized role information.\n\n**Querying and Authorization Posture (QAPs - Rules are not Filters):**\n- **Structural Segregation** is heavily employed to ensure secure `list` operations without relying on filtering data within security rules.\n- `/destinations`: This collection exclusively stores public destination data. All documents are intended for public read access. Therefore, a `list` operation on this collection is inherently secure for all users.\n- `/published_articles`: This collection is specifically for articles marked `isPublished: true`. It allows public read and list operations securely, as all its contents are intended to be public.\n- `/draft_articles`: This collection stores articles that are `isPublished: false` (drafts). Access to this collection (read and list) is strictly limited to authenticated administrators. This segregation prevents unauthorized users from listing or viewing unpublished content.\n- `/contact_submissions`: This collection is solely for contact form submissions, which are private data. Only authenticated administrators can read or list documents from this collection, ensuring user privacy.\n- By separating data based on its security posture (public vs. admin-only, published vs. draft), `list` operations on any collection will only return data that the requesting user is authorized to see, simplifying rules and preventing data leakage."
+  }
+}

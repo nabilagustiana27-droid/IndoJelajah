@@ -1,0 +1,114 @@
+/**
+ * Core Philosophy: This ruleset implements a Role-Based Access Control (RBAC) model centered on a global 'admin' role. Public-facing data is segregated into dedicated collections, allowing for safe, open read access, while administrative and private data are strictly protected. The rules prioritize structural clarity and performance by avoiding cross-collection `get()` calls in favor of a dedicated roles collection.
+ *
+ * Data Structure: Data is organized into top-level collections based on its security posture.
+ * - /destinations, /published_articles: Publicly readable content.
+ * - /draft_articles, /contact_submissions: Private content accessible only by administrators.
+ * - /roles_admin: A dedicated collection for Database-Backed Access Control (DBAC), where the existence of a document with a user's UID as its ID grants them admin privileges.
+ *
+ * Key Security Decisions:
+ * - Admin Role Check: A user is considered an administrator if a document exists at `/roles_admin/{their_auth_uid}`. This is a highly performant and clear method for managing roles.
+ * - Structural Segregation: Draft articles are stored in a separate `/draft_articles` collection from `/published_articles`. This is more secure and performant than using a single collection with an `isPublished` flag, as it makes list operations inherently safe.
+ * - Write-Only Mailbox: The `/contact_submissions` collection allows any user (authenticated or not) to create a submission, but only admins can read or manage the submissions, ensuring submitter privacy.
+ * - Default Posture: All write access is denied by default and explicitly granted only to administrators. Public data is read-only for non-admins.
+ *
+ * Denormalization for Authorization: The `/roles_admin` collection is the key denormalization strategy. Instead of storing a role on a user profile, which would require a `get()` call, we create a direct-lookup collection. The `isAdmin()` function simply checks for the existence of a document at a known path, which is the most efficient authorization check in Firestore Security Rules.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------------
+
+    /**
+     * Checks if the user has admin privileges by looking for their UID
+     * in the /roles_admin collection. This is a highly performant
+     * Database-Backed Access Control (DBAC) pattern.
+     */
+    function isAdmin() {
+      return request.auth != null && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+
+    // ----------------------------------------------------------------------
+    // Public Content Collections
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Rules for the 'destinations' collection. All data in this collection is considered public and can be read by anyone. However, only authenticated administrators can create, modify, or delete destinations.
+     * @path /destinations/{destinationId}
+     * @allow (get) An unauthenticated user requests a specific destination document.
+     * @deny (create) A non-admin authenticated user attempts to create a new destination.
+     * @principle Public read access with admin-only write control.
+     */
+    match /destinations/{destinationId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for the 'published_articles' collection. All articles here are public. Anyone can read them, but only administrators can manage their lifecycle (create, update, delete).
+     * @path /published_articles/{articleId}
+     * @allow (list) Any user, signed-in or not, can list all published articles.
+     * @deny (update) A non-admin user attempts to change the title of a published article.
+     * @principle Public read access with admin-only write control.
+     */
+    match /published_articles/{articleId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+
+    // ----------------------------------------------------------------------
+    // Admin-Only Content Collections
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Rules for the 'draft_articles' collection. This collection contains unpublished content and is strictly off-limits to anyone but administrators for all operations.
+     * @path /draft_articles/{articleId}
+     * @allow (get) An admin user reads a draft article to review it.
+     * @deny (list) A regular authenticated user attempts to see the list of draft articles.
+     * @principle Enforces complete data privacy for non-public content by restricting all access to administrators.
+     */
+    match /draft_articles/{articleId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for 'contact_submissions', a "write-only mailbox". Any user can submit a message, creating a new document. However, only administrators can read, update (e.g., to mark as 'read'), or delete submissions to protect user privacy.
+     * @path /contact_submissions/{submissionId}
+     * @allow (create) An anonymous website visitor submits the contact form.
+     * @deny (get) The user who submitted a message tries to read it back after submission.
+     * @principle Implements a secure "drop-box" pattern where creation is public, but reading is private and restricted to administrators.
+     */
+    match /contact_submissions/{submissionId} {
+      allow get, list: if isAdmin();
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+
+
+    // ----------------------------------------------------------------------
+    // Administrative Collections
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Rules for the 'roles_admin' collection, which manages administrator access. Only existing administrators can view the list of admins or grant/revoke admin privileges by creating or deleting documents in this collection.
+     * @path /roles_admin/{userId}
+     * @allow (create) An existing admin adds a new user's UID to make them an admin.
+     * @deny (delete) A non-admin user tries to remove an admin's role document to revoke their privileges.
+     * @principle Secures the role management system itself, ensuring only admins can manage other admins.
+     */
+    match /roles_admin/{userId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
