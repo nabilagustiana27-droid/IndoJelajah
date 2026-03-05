@@ -4,14 +4,16 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
+
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { handleContactForm } from "@/lib/actions";
-import { useState } from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Nama harus memiliki setidaknya 2 karakter." }),
@@ -22,6 +24,7 @@ const formSchema = z.object({
 export function ContactForm() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const firestore = useFirestore();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -33,23 +36,41 @@ export function ContactForm() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setIsSubmitting(true);
-    const result = await handleContactForm(values);
-    setIsSubmitting(false);
-
-    if (result.success) {
-      toast({
-        title: "Pesan Terkirim!",
-        description: result.message,
-      });
-      form.reset();
-    } else {
+    if (!firestore) {
       toast({
         variant: "destructive",
         title: "Gagal Mengirim Pesan",
-        description: result.message,
+        description: "Database tidak tersedia.",
       });
+      return;
     }
+
+    setIsSubmitting(true);
+    
+    const submissionsCollection = collection(firestore, 'contact_submissions');
+    
+    addDocumentNonBlocking(submissionsCollection, {
+        ...values,
+        submittedAt: serverTimestamp(),
+        isRead: false,
+    }).then((docRef) => {
+      if (docRef) { // It will be undefined if there was an error
+          toast({
+              title: "Pesan Terkirim!",
+              description: "Terima kasih! Pesan Anda telah berhasil dikirim.",
+          });
+          form.reset();
+      } else {
+          // Error already handled by the global emitter, maybe show a generic toast.
+          toast({
+              variant: "destructive",
+              title: "Gagal Mengirim Pesan",
+              description: "Terjadi kesalahan. Silakan coba lagi.",
+            });
+      }
+    }).finally(() => {
+        setIsSubmitting(false);
+    });
   }
 
   return (
@@ -100,7 +121,7 @@ export function ContactForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button type="submit" className="w-full" disabled={!firestore || isSubmitting}>
               {isSubmitting ? "Mengirim..." : "Kirim Pesan"}
             </Button>
           </form>

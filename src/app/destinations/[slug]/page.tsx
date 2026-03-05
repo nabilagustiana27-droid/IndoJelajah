@@ -1,46 +1,62 @@
-import { notFound } from "next/navigation";
+'use client';
+import { useState, useEffect } from "react";
 import Image from 'next/image';
 import { MapPin, Star } from 'lucide-react';
-import { Metadata } from 'next';
 
-import { destinations } from "@/lib/data";
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, limit } from 'firebase/firestore';
+import { Destination } from '@/lib/definitions';
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Props = {
   params: { slug: string };
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const destination = destinations.find((d) => d.slug === params.slug);
-  if (!destination) {
-    return { title: "Destinasi Tidak Ditemukan" };
-  }
-  return {
-    title: `${destination.name} - IndoJelajah`,
-    description: destination.description,
-  };
-}
-
-export async function generateStaticParams() {
-  return destinations.map((destination) => ({
-    slug: destination.slug,
-  }));
-}
-
 export default function DestinationDetailPage({ params }: Props) {
-  const destination = destinations.find((d) => d.slug === params.slug);
+  const firestore = useFirestore();
+  
+  const destinationQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'destinations'), where('slug', '==', params.slug), limit(1));
+  }, [firestore, params.slug]);
 
-  if (!destination) {
-    notFound();
+  const { data, isLoading } = useCollection<Destination>(destinationQuery);
+  const destination = data?.[0];
+
+  const heroImage = destination ? PlaceHolderImages.find(p => p.id === destination.imagePlaceholderId) : null;
+  const galleryImages = destination ? destination.galleryImageIds
+    .map(id => PlaceHolderImages.find(p => p.id === id))
+    .filter(Boolean) : [];
+
+  if (isLoading) {
+    return (
+      <main>
+        <section className="relative w-full h-[60vh] min-h-[400px] p-0">
+          <Skeleton className="h-full w-full" />
+        </section>
+        <section className="py-16 lg:py-24 bg-background">
+          <div className="container mx-auto grid grid-cols-1 lg:grid-cols-3 gap-12">
+            <div className="lg:col-span-2 space-y-8">
+              <Skeleton className="h-8 w-1/2" />
+              <Skeleton className="h-40 w-full" />
+            </div>
+            <div className="lg:col-span-1">
+              <Skeleton className="h-64 w-full" />
+            </div>
+          </div>
+        </section>
+      </main>
+    );
   }
 
-  const heroImage = PlaceHolderImages.find(p => p.id === destination.imagePlaceholderId);
-  const galleryImages = destination.galleryImageIds
-    .map(id => PlaceHolderImages.find(p => p.id === id))
-    .filter(Boolean);
+  if (!destination) {
+    // A proper not found component would be better
+    return <div className="pt-32 text-center"><h1>Destination not found</h1></div>;
+  }
 
   return (
     <main>

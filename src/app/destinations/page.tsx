@@ -1,7 +1,6 @@
-import { DestinationCard } from "@/components/shared/DestinationCard";
-import { destinations } from "@/lib/data";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { DestinationList } from "@/components/destinations/DestinationList";
 
 export const metadata = {
   title: "Destinasi - IndoJelajah",
@@ -33,11 +32,7 @@ export default function DestinationsPage() {
 
       <section className="py-16">
         <div className="container mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {destinations.map((dest) => (
-              <DestinationCard key={dest.slug} destination={dest} />
-            ))}
-          </div>
+          <DestinationList />
         </div>
       </section>
     </div>

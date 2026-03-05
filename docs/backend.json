@@ -30,14 +30,13 @@
           "type": "string",
           "description": "The geographical location or region where the destination is situated (e.g., 'Bali Province', 'West Papua')."
         },
-        "mainImageUrl": {
+        "imagePlaceholderId": {
           "type": "string",
-          "description": "The URL of the primary image used to represent the destination in listings and hero sections.",
-          "format": "uri"
+          "description": "The ID of the primary placeholder image used to represent the destination."
         },
-        "galleryImageUrls": {
+        "galleryImageIds": {
           "type": "array",
-          "description": "An array of URLs for additional images showcasing various aspects of the destination, typically used in carousels or galleries.",
+          "description": "An array of IDs for additional placeholder images showcasing various aspects of the destination.",
           "items": {
             "type": "string"
           }
@@ -74,7 +73,7 @@
         "slug",
         "description",
         "location",
-        "mainImageUrl",
+        "imagePlaceholderId",
         "category",
         "createdAt"
       ]
@@ -118,10 +117,9 @@
           "description": "The date and time when the article was officially published.",
           "format": "date-time"
         },
-        "mainImageUrl": {
+        "imagePlaceholderId": {
           "type": "string",
-          "description": "The URL of the main image associated with the article, used for thumbnails or header visuals.",
-          "format": "uri"
+          "description": "The ID of the main placeholder image associated with the article."
         },
         "tags": {
           "type": "array",
@@ -152,7 +150,7 @@
         "content",
         "author",
         "publishedDate",
-        "mainImageUrl",
+        "imagePlaceholderId",
         "isPublished",
         "createdAt"
       ]

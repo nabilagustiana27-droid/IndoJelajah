@@ -3,18 +3,14 @@ import Link from 'next/link';
 import { MapPin, ArrowRight, BookOpen } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { DestinationCard } from '@/components/shared/DestinationCard';
-import { ArticleCard } from '@/components/shared/ArticleCard';
-import { destinations, articles } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { PopularDestinations } from '@/components/home/PopularDestinations';
+import { FeaturedArticles } from '@/components/home/FeaturedArticles';
 
 const heroImage = PlaceHolderImages.find(p => p.id === 'hero-1');
 const galleryImages = PlaceHolderImages.filter(p => p.id.startsWith('gallery-'));
 
 export default function Home() {
-  const popularDestinations = destinations.slice(0, 3);
-  const featuredArticles = articles.slice(0, 3);
-
   return (
     <div className="flex flex-col min-h-[100dvh]">
       <main className="flex-1">
@@ -56,11 +52,7 @@ export default function Home() {
                 Dari pantai eksotis hingga puncak gunung yang megah, temukan destinasi impian Anda.
               </p>
             </div>
-            <div className="mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-12">
-              {popularDestinations.map((destination) => (
-                <DestinationCard key={destination.slug} destination={destination} />
-              ))}
-            </div>
+            <PopularDestinations />
             <div className="text-center mt-12">
               <Button asChild variant="outline">
                 <Link href="/destinations">
@@ -80,11 +72,7 @@ export default function Home() {
                 Dapatkan inspirasi dan informasi praktis untuk merencanakan petualangan Anda berikutnya.
               </p>
             </div>
-            <div className="mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-12">
-              {featuredArticles.map((article) => (
-                <ArticleCard key={article.slug} article={article} />
-              ))}
-            </div>
+            <FeaturedArticles />
              <div className="text-center mt-12">
               <Button asChild>
                 <Link href="/articles">
