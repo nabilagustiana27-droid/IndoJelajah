@@ -5,9 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
-import { useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
-
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +21,6 @@ const formSchema = z.object({
 export function ContactForm() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const firestore = useFirestore();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -36,41 +32,17 @@ export function ContactForm() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!firestore) {
-      toast({
-        variant: "destructive",
-        title: "Gagal Mengirim Pesan",
-        description: "Database tidak tersedia.",
-      });
-      return;
-    }
-
     setIsSubmitting(true);
     
-    const submissionsCollection = collection(firestore, 'contact_submissions');
-    
-    addDocumentNonBlocking(submissionsCollection, {
-        ...values,
-        submittedAt: serverTimestamp(),
-        isRead: false,
-    }).then((docRef) => {
-      if (docRef) { // It will be undefined if there was an error
-          toast({
-              title: "Pesan Terkirim!",
-              description: "Terima kasih! Pesan Anda telah berhasil dikirim.",
-          });
-          form.reset();
-      } else {
-          // Error already handled by the global emitter, maybe show a generic toast.
-          toast({
-              variant: "destructive",
-              title: "Gagal Mengirim Pesan",
-              description: "Terjadi kesalahan. Silakan coba lagi.",
-            });
-      }
-    }).finally(() => {
-        setIsSubmitting(false);
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    toast({
+        title: "Pesan Terkirim!",
+        description: "Terima kasih! Pesan Anda telah berhasil dikirim. (Ini adalah simulasi)",
     });
+    form.reset();
+    setIsSubmitting(false);
   }
 
   return (
@@ -121,7 +93,7 @@ export function ContactForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={!firestore || isSubmitting}>
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? "Mengirim..." : "Kirim Pesan"}
             </Button>
           </form>

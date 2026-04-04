@@ -1,59 +1,25 @@
-'use client';
-
 import Image from 'next/image';
 import { Calendar, User, Tag } from 'lucide-react';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, limit } from 'firebase/firestore';
+import { notFound } from 'next/navigation';
 import { Article } from '@/lib/definitions';
+import { seedArticles } from '@/lib/seed-data';
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from '@/components/ui/skeleton';
 
 type Props = {
   params: { slug: string };
 };
 
 export default function ArticleDetailPage({ params }: Props) {
-  const firestore = useFirestore();
-  
-  const articleQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'published_articles'), where('slug', '==', params.slug), limit(1));
-  }, [firestore, params.slug]);
+  const articleWithId: (Omit<Article, "id" | "createdAt" | "updatedAt"> & {id: string})[] = seedArticles.map(a => ({...a, id: a.slug}));
+  const article: (Omit<Article, "id" | "createdAt" | "updatedAt"> & {id: string}) | undefined = articleWithId.find(a => a.slug === params.slug);
 
-  const { data, isLoading } = useCollection<Article>(articleQuery);
-  const article = data?.[0];
-  const heroImage = article ? PlaceHolderImages.find(p => p.id === article.imagePlaceholderId) : null;
-
-  if (isLoading) {
-    return (
-        <main className="bg-background pt-20">
-            <section className="pt-12 pb-6">
-                <div className="container mx-auto max-w-4xl px-4 md:px-6 space-y-4">
-                    <Skeleton className="h-10 w-3/4 mx-auto" />
-                    <div className="flex justify-center space-x-6">
-                        <Skeleton className="h-5 w-24" />
-                        <Skeleton className="h-5 w-24" />
-                    </div>
-                </div>
-            </section>
-            <div className="container mx-auto max-w-5xl px-4 md:px-6 my-8">
-                <Skeleton className="aspect-video w-full" />
-            </div>
-            <section className="pb-16 lg:pb-24">
-                <div className="container mx-auto max-w-3xl px-4 md:px-6 space-y-4">
-                    <Skeleton className="h-6 w-full" />
-                    <Skeleton className="h-6 w-full" />
-                    <Skeleton className="h-6 w-5/6" />
-                </div>
-            </section>
-        </main>
-    )
-  }
 
   if (!article) {
-    return <div className="pt-32 text-center"><h1>Article not found</h1></div>;
+    notFound();
   }
+  
+  const heroImage = PlaceHolderImages.find(p => p.id === article.imagePlaceholderId);
 
   return (
     <main className="bg-background pt-20">

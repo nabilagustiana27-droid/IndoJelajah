@@ -10,7 +10,7 @@ export type Destination = {
   popularAttractions: string[];
   category: string;
   isFeatured: boolean;
-  createdAt: any; // Using 'any' for Firestore ServerTimestamp
+  createdAt?: any;
   updatedAt?: any;
 };
 
@@ -26,7 +26,7 @@ export type Article = {
   imagePlaceholderId: string;
   tags: string[];
   isPublished: boolean;
-  createdAt: any; // Using 'any' for Firestore ServerTimestamp
+  createdAt?: any;
   updatedAt?: any;
 };
 

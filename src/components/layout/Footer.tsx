@@ -23,7 +23,6 @@ export function Footer() {
               <li><Link href="/articles" className="hover:text-primary transition-colors">Artikel</Link></li>
               <li><Link href="/about" className="hover:text-primary transition-colors">Tentang Kami</Link></li>
               <li><Link href="/contact" className="hover:text-primary transition-colors">Kontak</Link></li>
-              <li><Link href="/admin/seed" className="hover:text-primary transition-colors text-accent-foreground/80">Seed Database</Link></li>
             </ul>
           </div>
           <div className="space-y-4">
